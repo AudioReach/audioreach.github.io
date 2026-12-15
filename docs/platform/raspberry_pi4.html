@@ -248,7 +248,7 @@ git<span class="w"> </span>clone<span class="w"> </span>https://github.com/Audio
 </div></blockquote>
 <p>Raspberry Pi devices do not have a DSP, so instead support for ARE (AudioReach engine) on the APPS processor must be enabled. To do this, add these additional lines to the “local.conf” file:</p>
 <blockquote>
-<div><div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>PACKAGECONFIG:pn-audioreach-graphmgr<span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;are_on_apps use_default_acdb_path&quot;</span>
+<div><div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>PACKAGECONFIG:pn-audioreach-graphmgr<span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;are_on_apps use_default_acdb_path ipc_dbus&quot;</span>
 PACKAGECONFIG:pn-audioreach-graphservices<span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;are_on_apps&quot;</span>
 </pre></div>
 </div>
@@ -417,12 +417,12 @@ audio usecase in real time. For more information on ARC, please refer to the <a 
 <p>Once all of the above setup is complete, follow the below steps to run an audio usecase:</p>
 <blockquote>
 <div><ul>
-<li><p>Push a “.wav” file onto some location in the Raspberry Pi, such as the “/etc” folder. Restart the system for the changes to take effect.</p></li>
+<li><p>Push a “.wav” file onto the “/data” folder in the Raspberry Pi. Restart the system for the changes to take effect.</p></li>
 <li><p>Connect an external audio device (such as speakers or headphones) to the audio port of the Raspberry Pi.</p></li>
 <li><p>Open a terminal and run the command <strong>agm_server</strong> (if not done so already).</p></li>
 <li><p>Open another terminal window and run the below command to start the playback usecase:</p>
 <blockquote>
-<div><p><strong>agmplay /[path_to_audio_file]/&lt;clip_name&gt;.wav -D 100 -d 100 -i PCM_RT_PROXY-RX-2</strong></p>
+<div><p><strong>agmplay /data/&lt;clip_name&gt;.wav -D 100 -d 100 -i PCM_RT_PROXY-RX-2</strong></p>
 </div></blockquote>
 </li>
 </ul>
