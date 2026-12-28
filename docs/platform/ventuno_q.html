@@ -1,0 +1,512 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ventuno Q &mdash; AudioReach Documentation 1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/audioreach.css?v=cd7bb9cf" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=f2a433a1"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="NXP IMX8M Plus" href="imx8m_plus.html" />
+    <link rel="prev" title="RB3 Gen2" href="rb3_gen2.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            AudioReach Documentation
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../sdk_overview.html">AudioReach Project Overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../design/index.html">AudioReach Designs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../api/index.html">AudioReach APIs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../dev/index.html">AudioReach Developer Guides</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../arc/index.html">AudioReach Creator</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="index.html">Platform Reference Guide</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="raspberry_pi4.html">Raspberry Pi 4</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rb3_gen2.html">RB3 Gen2</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Ventuno Q</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#architecture-overview">Architecture Overview</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#prerequisites">Prerequisites</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#select-the-base-image">Select the base image</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#flash-the-arduino-debian-image">Flash the Arduino Debian image</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#option-a-flash-with-the-arduino-flasher-cli">Option A: Flash with the Arduino flasher CLI</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#option-b-flash-with-qdl">Option B: Flash with QDL</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#connect-to-the-target">Connect to the target</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#connect-with-adb">Connect with ADB</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#connect-to-wi-fi">Connect to Wi-Fi</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#find-the-ip-address">Find the IP address</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#connect-with-ssh">Connect with SSH</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#install-the-audioreach-packages">Install the AudioReach packages</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#enable-the-user-pipewire-session">Enable the user PipeWire session</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#running-an-audioreach-usecase">Running an AudioReach Usecase</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#check-the-audio-devices">Check the audio devices</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#playback">Playback</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#record">Record</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#next-steps">Next Steps</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#build-audioreach-userspace-packages-for-development">Build AudioReach userspace packages for development</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#install-locally-built-packages-on-the-target">Install locally built packages on the target</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#troubleshooting">Troubleshooting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#references">References</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="imx8m_plus.html">NXP IMX8M Plus</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">AudioReach Documentation</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="index.html">Platform Reference Guide</a></li>
+      <li class="breadcrumb-item active">Ventuno Q</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/platform/ventuno_q.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="ventuno-q">
+<span id="id1"></span><h1>Ventuno Q<a class="headerlink" href="#ventuno-q" title="Link to this heading"></a></h1>
+<nav class="contents local" id="contents">
+<ul class="simple">
+<li><p><a class="reference internal" href="#architecture-overview" id="id6">Architecture Overview</a></p></li>
+<li><p><a class="reference internal" href="#prerequisites" id="id7">Prerequisites</a></p></li>
+<li><p><a class="reference internal" href="#select-the-base-image" id="id8">Select the base image</a></p></li>
+<li><p><a class="reference internal" href="#flash-the-arduino-debian-image" id="id9">Flash the Arduino Debian image</a></p>
+<ul>
+<li><p><a class="reference internal" href="#option-a-flash-with-the-arduino-flasher-cli" id="id10">Option A: Flash with the Arduino flasher CLI</a></p></li>
+<li><p><a class="reference internal" href="#option-b-flash-with-qdl" id="id11">Option B: Flash with QDL</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#connect-to-the-target" id="id12">Connect to the target</a></p>
+<ul>
+<li><p><a class="reference internal" href="#connect-with-adb" id="id13">Connect with ADB</a></p></li>
+<li><p><a class="reference internal" href="#connect-to-wi-fi" id="id14">Connect to Wi-Fi</a></p></li>
+<li><p><a class="reference internal" href="#find-the-ip-address" id="id15">Find the IP address</a></p></li>
+<li><p><a class="reference internal" href="#connect-with-ssh" id="id16">Connect with SSH</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#install-the-audioreach-packages" id="id17">Install the AudioReach packages</a></p></li>
+<li><p><a class="reference internal" href="#enable-the-user-pipewire-session" id="id18">Enable the user PipeWire session</a></p></li>
+<li><p><a class="reference internal" href="#running-an-audioreach-usecase" id="id19">Running an AudioReach Usecase</a></p>
+<ul>
+<li><p><a class="reference internal" href="#check-the-audio-devices" id="id20">Check the audio devices</a></p></li>
+<li><p><a class="reference internal" href="#playback" id="id21">Playback</a></p></li>
+<li><p><a class="reference internal" href="#record" id="id22">Record</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#next-steps" id="id23">Next Steps</a></p>
+<ul>
+<li><p><a class="reference internal" href="#build-audioreach-userspace-packages-for-development" id="id24">Build AudioReach userspace packages for development</a></p></li>
+<li><p><a class="reference internal" href="#install-locally-built-packages-on-the-target" id="id25">Install locally built packages on the target</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#troubleshooting" id="id26">Troubleshooting</a></p></li>
+<li><p><a class="reference internal" href="#references" id="id27">References</a></p></li>
+</ul>
+</nav>
+<p>This guide provides an AudioReach architecture overview on the Arduino Ventuno Q platform and
+walks through flashing the publicly available Arduino Debian image, installing the AudioReach
+packages, enabling the PipeWire user session, and running playback and record usecases.</p>
+<p>Ventuno Q runs a Debian-based Linux distribution and uses PipeWire as its audio server.
+AudioReach is integrated through the AudioReach PipeWire plugin, which is installed from Debian
+packages. The guide follows a reuse-first model: flash the published Arduino Debian image as-is,
+install the AudioReach overlay packages on top of it, and validate audio through the headset
+endpoints.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>This guide is for developers and integrators bringing up AudioReach on Ventuno Q with the
+Arduino Debian image.</p>
+</div>
+<section id="architecture-overview">
+<h2><a class="toc-backref" href="#id6" role="doc-backlink">Architecture Overview</a><a class="headerlink" href="#architecture-overview" title="Link to this heading"></a></h2>
+<figure class="fig-center align-default">
+<a class="reference internal image-reference" href="../_images/ventuno_q_reference.png"><img alt="../_images/ventuno_q_reference.png" height="544" src="../_images/ventuno_q_reference.png" width="670" />
+</a>
+</figure>
+<p>The above architecture diagram illustrates the playback/record use-case on Ventuno Q using
+AudioReach. In this setup, PipeWire test applications (<code class="docutils literal notranslate"><span class="pre">pw-play</span></code> and <code class="docutils literal notranslate"><span class="pre">pw-record</span></code>) are utilized
+to play/record an audio clip, and the sound is rendered/captured through devices like the headset,
+microphone and speaker.</p>
+<p>The AudioReach PipeWire plugin (<code class="docutils literal notranslate"><span class="pre">audioreach-pipewire-plugin</span></code>) is loaded by PipeWire and shown in
+the diagram as the PAL modules. It loads the PAL card onto the sound server, so the PAL sinks and
+sources appear in PipeWire as nodes named <code class="docutils literal notranslate"><span class="pre">pal</span> <span class="pre">sink</span> <span class="pre">...</span></code> and <code class="docutils literal notranslate"><span class="pre">pal</span> <span class="pre">source</span> <span class="pre">...</span></code>, as shown in
+<a class="reference internal" href="#ventuno-q-validate"><span class="std std-ref">Check the audio devices</span></a>. The WirePlumber session manager, shown in the diagram, provides the
+<code class="docutils literal notranslate"><span class="pre">wpctl</span></code> tool used in this guide to list these nodes and select the default sink and source.</p>
+<p>Below PAL, AGM and the Graph Services Library (GSL) retrieve the audio graph and calibration data
+from the Audio Calibration Database (ACDB) and set up the graph on the AudioReach Engine, which is
+shown as SPF in the diagram and runs on the ADSP. The AudioReach kernel drivers (<code class="docutils literal notranslate"><span class="pre">audioreach-dkms</span></code>)
+connect user space to the ADSP. For more details refer <a class="reference internal" href="../design/linux_plug-in_arch.html#lx-plugin-arch"><span class="std std-ref">here</span></a>.</p>
+</section>
+<section id="prerequisites">
+<h2><a class="toc-backref" href="#id7" role="doc-backlink">Prerequisites</a><a class="headerlink" href="#prerequisites" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>A Ventuno Q board with power, USB, and network access through Wi-Fi or Ethernet.</p></li>
+<li><p>An <a class="reference external" href="https://store.arduino.cc/products/uno-media-carrier">Arduino UNO Media Carrier</a> attached to
+the Ventuno Q. The carrier connects through the JMEDIA and JMISC connectors and provides the
+3.5 mm audio jacks: a combined microphone input and headphone output, a line out, and an
+earpiece out.</p></li>
+<li><p>A host computer with Qualcomm Device Loader (QDL) installed and, if using the standard Arduino
+flow, <code class="docutils literal notranslate"><span class="pre">arduino-flasher-cli</span></code>. QDL is available from the
+<a class="reference external" href="https://softwarecenter.qualcomm.com/catalog/item/Qualcomm_Device_Loader">Qualcomm Software Center</a>.</p></li>
+<li><p>Access to the target through ADB, SSH, or serial console.</p></li>
+<li><p>Internet access from the target for APT package installation.</p></li>
+</ul>
+</section>
+<section id="select-the-base-image">
+<h2><a class="toc-backref" href="#id8" role="doc-backlink">Select the base image</a><a class="headerlink" href="#select-the-base-image" title="Link to this heading"></a></h2>
+<p>Use the latest Debian Trixie build for Ventuno Q from the
+<a class="reference external" href="https://www.arduino.cc/en/software/linux-images/">Arduino Linux Images page</a>. Download and
+extract the image to flash.</p>
+<p>This guide was validated with image version <code class="docutils literal notranslate"><span class="pre">20261109-806</span></code> (Debian GNU/Linux 13 “trixie”,
+released 9 November 2026), which was listed as the latest version, marked beta, at the time of
+writing.</p>
+<p>Use the upstream Arduino documentation as the source of truth for image availability and host
+setup. This guide covers only the Ventuno Q AudioReach overlay flow.</p>
+</section>
+<section id="flash-the-arduino-debian-image">
+<h2><a class="toc-backref" href="#id9" role="doc-backlink">Flash the Arduino Debian image</a><a class="headerlink" href="#flash-the-arduino-debian-image" title="Link to this heading"></a></h2>
+<p>Use the standard Arduino flasher CLI flow first. If flashing with <code class="docutils literal notranslate"><span class="pre">arduino-flasher-cli</span></code> does not
+work, use the QDL method described in Option B.</p>
+<section id="option-a-flash-with-the-arduino-flasher-cli">
+<h3><a class="toc-backref" href="#id10" role="doc-backlink">Option A: Flash with the Arduino flasher CLI</a><a class="headerlink" href="#option-a-flash-with-the-arduino-flasher-cli" title="Link to this heading"></a></h3>
+<p>Follow the <a class="reference external" href="https://docs.arduino.cc/software/app-lab/configure/flash/#use-the-arduino-flasher-cli">Flash a Linux Image</a>
+page of the Arduino documentation for the recommended Ventuno Q flashing flow. Download the latest
+<code class="docutils literal notranslate"><span class="pre">arduino-flasher-cli</span></code> from the
+<a class="reference external" href="https://github.com/arduino/arduino-flasher-cli/releases">arduino-flasher-cli releases page</a>,
+then use it to list, download, and flash the Debian image:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>arduino-flasher-cli<span class="w"> </span>list<span class="w"> </span>ventunoq
+arduino-flasher-cli<span class="w"> </span>download<span class="w"> </span>ventunoq<span class="w"> </span>--os<span class="w"> </span>debian
+arduino-flasher-cli<span class="w"> </span>flash<span class="w"> </span>&lt;path-to&gt;/arduino-ventunoq-debian-image-20261109-806
+</pre></div>
+</div>
+<p>On a Windows host, the executable is <code class="docutils literal notranslate"><span class="pre">arduino-flasher-cli.exe</span></code>.</p>
+</section>
+<section id="option-b-flash-with-qdl">
+<h3><a class="toc-backref" href="#id11" role="doc-backlink">Option B: Flash with QDL</a><a class="headerlink" href="#option-b-flash-with-qdl" title="Link to this heading"></a></h3>
+<p>Download QDL from the <a class="reference external" href="https://softwarecenter.qualcomm.com/catalog/item/Qualcomm_Device_Loader">Qualcomm Software Center</a> or from the
+<a class="reference external" href="https://github.com/qualcomm/qdl/releases">qualcomm/qdl releases page</a>. For additional QDL
+context, see the <a class="reference external" href="https://deepwiki.com/vicharak-in/qcom-deb-images/2.3-flashing-images-to-hardware">DeepWiki flashing guide</a>.</p>
+<p>Flash the SPI-NOR image first, then power-cycle the board, return it to <a class="reference external" href="https://docs.arduino.cc/software/app-lab/configure/flash/#step-1-set-your-board-to-edl-mode">EDL mode</a>,
+and flash the eMMC image. In the commands below, <code class="docutils literal notranslate"><span class="pre">&lt;image-dir&gt;</span></code> is the directory of the extracted
+image that contains the <code class="docutils literal notranslate"><span class="pre">flash</span></code> directory. The commands were validated with QDL 2.9.1 on a
+Windows host, where the paths use backslashes (<code class="docutils literal notranslate"><span class="pre">flash\sail_nor</span></code>).</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Put the board into EDL mode.</span>
+
+<span class="c1"># Flash the SPI-NOR image</span>
+<span class="nb">cd</span><span class="w"> </span>&lt;image-dir&gt;/flash/sail_nor
+qdl<span class="w"> </span>--allow-missing<span class="w"> </span>--storage<span class="w"> </span>spinor<span class="w"> </span>prog_firehose_ddr.elf<span class="w"> </span>rawprogram0.xml<span class="w"> </span>patch0.xml
+
+<span class="c1"># Remove the power supply, set the board to EDL mode again, then flash the eMMC image</span>
+<span class="nb">cd</span><span class="w"> </span>&lt;image-dir&gt;/flash
+qdl<span class="w"> </span>--allow-missing<span class="w"> </span>--storage<span class="w"> </span>emmc<span class="w"> </span>prog_firehose_ddr.elf<span class="w"> </span>rawprogram0.xml<span class="w"> </span>patch0.xml
+</pre></div>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Confirm that the board is in EDL mode and that the command uses the intended storage target.
+Use <code class="docutils literal notranslate"><span class="pre">--storage</span> <span class="pre">spinor</span></code> only from the <code class="docutils literal notranslate"><span class="pre">flash/sail_nor</span></code> directory, then use
+<code class="docutils literal notranslate"><span class="pre">--storage</span> <span class="pre">emmc</span></code> from the main <code class="docutils literal notranslate"><span class="pre">flash</span></code> directory after re-entering EDL mode.</p>
+</div>
+</section>
+</section>
+<section id="connect-to-the-target">
+<h2><a class="toc-backref" href="#id12" role="doc-backlink">Connect to the target</a><a class="headerlink" href="#connect-to-the-target" title="Link to this heading"></a></h2>
+<p>After flashing, boot the board and connect to it with ADB. Use the ADB shell to connect the board
+to Wi-Fi and to find its IP address, then continue over SSH if you prefer a network connection.
+The board needs network access before packages can be installed.</p>
+<section id="connect-with-adb">
+<h3><a class="toc-backref" href="#id13" role="doc-backlink">Connect with ADB</a><a class="headerlink" href="#connect-with-adb" title="Link to this heading"></a></h3>
+<p>ADB tools are available from the <a class="reference external" href="https://developer.android.com/tools/releases/platform-tools">Android SDK Platform Tools</a> release page. Open a shell on the
+target, then switch to the <code class="docutils literal notranslate"><span class="pre">arduino</span></code> user:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>adb<span class="w"> </span>shell
+sudo<span class="w"> </span>su<span class="w"> </span>-<span class="w"> </span>arduino
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The first time you run a <code class="docutils literal notranslate"><span class="pre">sudo</span></code> command, you are prompted for a password.</p>
+</div>
+</section>
+<section id="connect-to-wi-fi">
+<h3><a class="toc-backref" href="#id14" role="doc-backlink">Connect to Wi-Fi</a><a class="headerlink" href="#connect-to-wi-fi" title="Link to this heading"></a></h3>
+<p>Use <code class="docutils literal notranslate"><span class="pre">nmcli</span></code> to list the available Wi-Fi networks and connect to one. Skip this step if the board
+is connected by Ethernet.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># List the available Wi-Fi networks</span>
+sudo<span class="w"> </span>nmcli<span class="w"> </span>device<span class="w"> </span>wifi<span class="w"> </span>list
+
+<span class="c1"># Connect to a network</span>
+sudo<span class="w"> </span>nmcli<span class="w"> </span>device<span class="w"> </span>wifi<span class="w"> </span>connect<span class="w"> </span><span class="s2">&quot;&lt;ssid&gt;&quot;</span><span class="w"> </span>password<span class="w"> </span><span class="s2">&quot;&lt;password&gt;&quot;</span>
+</pre></div>
+</div>
+</section>
+<section id="find-the-ip-address">
+<h3><a class="toc-backref" href="#id15" role="doc-backlink">Find the IP address</a><a class="headerlink" href="#find-the-ip-address" title="Link to this heading"></a></h3>
+<p>Run <code class="docutils literal notranslate"><span class="pre">ip</span> <span class="pre">addr</span></code> in the ADB shell and read the <code class="docutils literal notranslate"><span class="pre">inet</span></code> address of the connected interface, which is
+the Wi-Fi interface or the Ethernet interface depending on how the board is connected:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ip<span class="w"> </span>addr
+</pre></div>
+</div>
+</section>
+<section id="connect-with-ssh">
+<h3><a class="toc-backref" href="#id16" role="doc-backlink">Connect with SSH</a><a class="headerlink" href="#connect-with-ssh" title="Link to this heading"></a></h3>
+<p>Use the IP address of the board:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ssh<span class="w"> </span>arduino@&lt;target-ip&gt;
+</pre></div>
+</div>
+</section>
+</section>
+<section id="install-the-audioreach-packages">
+<h2><a class="toc-backref" href="#id17" role="doc-backlink">Install the AudioReach packages</a><a class="headerlink" href="#install-the-audioreach-packages" title="Link to this heading"></a></h2>
+<p>The Arduino image includes the Qualcomm Linux (QLI) APT setup by default. Update the package
+metadata, install the kernel headers and the AudioReach packages, then run DKMS autoinstall for
+the running kernel:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt<span class="w"> </span>update
+sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span><span class="s2">&quot;linux-headers-</span><span class="k">$(</span>uname<span class="w"> </span>-r<span class="k">)</span><span class="s2">&quot;</span>
+sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>audioreach-pipewire-plugin<span class="w"> </span>audioreach-dkms
+sudo<span class="w"> </span>dkms<span class="w"> </span>autoinstall<span class="w"> </span>-k<span class="w"> </span><span class="s2">&quot;</span><span class="k">$(</span>uname<span class="w"> </span>-r<span class="k">)</span><span class="s2">&quot;</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">$(uname</span> <span class="pre">-r)</span></code> expands to the version of the running kernel, so the command does not depend on a
+specific kernel version.</p>
+</section>
+<section id="enable-the-user-pipewire-session">
+<h2><a class="toc-backref" href="#id18" role="doc-backlink">Enable the user PipeWire session</a><a class="headerlink" href="#enable-the-user-pipewire-session" title="Link to this heading"></a></h2>
+<p>PipeWire runs in the systemd user session. Run the following one-time setup on the target:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>loginctl<span class="w"> </span>enable-linger<span class="w"> </span>arduino
+sudo<span class="w"> </span>systemctl<span class="w"> </span>start<span class="w"> </span>user@1000.service
+
+cat<span class="w"> </span>&gt;&gt;<span class="w"> </span>~/.bashrc<span class="w"> </span><span class="s">&lt;&lt;&#39;EOF&#39;</span>
+
+<span class="s"># systemd user session environment</span>
+<span class="s">export XDG_RUNTIME_DIR=/run/user/$(id -u)</span>
+<span class="s">export DBUS_SESSION_BUS_ADDRESS=unix:path=${XDG_RUNTIME_DIR}/bus</span>
+<span class="s">EOF</span>
+</pre></div>
+</div>
+<p>Reboot the device after completing the setup:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>reboot
+</pre></div>
+</div>
+<p>After the reboot, the system uses the AudioReach PipeWire path.</p>
+</section>
+<section id="running-an-audioreach-usecase">
+<h2><a class="toc-backref" href="#id19" role="doc-backlink">Running an AudioReach Usecase</a><a class="headerlink" href="#running-an-audioreach-usecase" title="Link to this heading"></a></h2>
+<section id="check-the-audio-devices">
+<span id="ventuno-q-validate"></span><h3><a class="toc-backref" href="#id20" role="doc-backlink">Check the audio devices</a><a class="headerlink" href="#check-the-audio-devices" title="Link to this heading"></a></h3>
+<p>Use <code class="docutils literal notranslate"><span class="pre">wpctl</span> <span class="pre">status</span></code> to identify the headset sink and source IDs, then set them as the defaults
+before running the playback and record tests:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># List PipeWire devices, sinks, sources, and streams</span>
+wpctl<span class="w"> </span>status
+
+<span class="c1"># Replace &lt;headset-sink-id&gt; and &lt;headset-source-id&gt; with the IDs shown by wpctl status</span>
+wpctl<span class="w"> </span>set-default<span class="w"> </span>&lt;headset-sink-id&gt;
+wpctl<span class="w"> </span>set-default<span class="w"> </span>&lt;headset-source-id&gt;
+</pre></div>
+</div>
+<figure class="fig-center align-default" id="id5">
+<a class="reference internal image-reference" href="../_images/ventuno_q_wpctl_status.png"><img alt="../_images/ventuno_q_wpctl_status.png" height="250" src="../_images/ventuno_q_wpctl_status.png" width="321" />
+</a>
+<figcaption>
+<p><span class="caption-text">Example <code class="docutils literal notranslate"><span class="pre">wpctl</span> <span class="pre">status</span></code> output showing the PAL sinks and sources</span><a class="headerlink" href="#id5" title="Link to this image"></a></p>
+</figcaption>
+</figure>
+<p>The IDs in the example output are <code class="docutils literal notranslate"><span class="pre">61</span></code> for the headset sink and <code class="docutils literal notranslate"><span class="pre">68</span></code> for the headset source.
+The IDs differ between targets, so always use the IDs shown by <code class="docutils literal notranslate"><span class="pre">wpctl</span> <span class="pre">status</span></code> on your target.</p>
+</section>
+<section id="playback">
+<h3><a class="toc-backref" href="#id21" role="doc-backlink">Playback</a><a class="headerlink" href="#playback" title="Link to this heading"></a></h3>
+<p>Play a sample file through the default sink:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pw-play<span class="w"> </span>/usr/share/sounds/alsa/Front_Center.wav
+</pre></div>
+</div>
+</section>
+<section id="record">
+<h3><a class="toc-backref" href="#id22" role="doc-backlink">Record</a><a class="headerlink" href="#record" title="Link to this heading"></a></h3>
+<p>Record from the default source, press <code class="docutils literal notranslate"><span class="pre">Ctrl+C</span></code> to stop the recording, then play the recorded
+file back to verify capture:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Record test</span>
+pw-record<span class="w"> </span>/tmp/headset-record.wav
+
+<span class="c1"># Play back the recorded file</span>
+pw-play<span class="w"> </span>/tmp/headset-record.wav
+</pre></div>
+</div>
+</section>
+</section>
+<section id="next-steps">
+<h2><a class="toc-backref" href="#id23" role="doc-backlink">Next Steps</a><a class="headerlink" href="#next-steps" title="Link to this heading"></a></h2>
+<section id="build-audioreach-userspace-packages-for-development">
+<h3><a class="toc-backref" href="#id24" role="doc-backlink">Build AudioReach userspace packages for development</a><a class="headerlink" href="#build-audioreach-userspace-packages-for-development" title="Link to this heading"></a></h3>
+<p>This step is optional. Use it only when testing local changes to AudioReach userspace packages.
+Packages can be built on an ARM64 build host with Docker access, or directly on the target when
+resources allow. The example below builds the PAL package (<code class="docutils literal notranslate"><span class="pre">pkg-audioreach-pal</span></code>):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># On an ARM64 build host with Docker access</span>
+mkdir<span class="w"> </span>-p<span class="w"> </span>~/qcom-userspace-build/<span class="o">{</span>src,out<span class="o">}</span>
+<span class="nb">cd</span><span class="w"> </span>~/qcom-userspace-build
+
+git<span class="w"> </span>clone<span class="w"> </span>https://github.com/qualcomm-linux/docker-pkg-build.git
+./docker-pkg-build/docker_deb_build.py<span class="w"> </span>--rebuild<span class="w"> </span>-d<span class="w"> </span>trixie
+
+<span class="nb">cd</span><span class="w"> </span>src
+git<span class="w"> </span>clone<span class="w"> </span>https://github.com/qualcomm-linux/pkg-audioreach-pal.git
+<span class="nb">cd</span><span class="w"> </span>pkg-audioreach-pal
+git<span class="w"> </span>checkout<span class="w"> </span>qli/debian/trixie
+<span class="nb">cd</span><span class="w"> </span>../..
+
+./docker-pkg-build/docker_deb_build.py<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--distro<span class="w"> </span>trixie<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--source-dir<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$PWD</span><span class="s2">/src/pkg-audioreach-pal&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output-dir<span class="w"> </span><span class="s2">&quot;</span><span class="nv">$PWD</span><span class="s2">/out/pkg-audioreach-pal&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--no-update-check
+</pre></div>
+</div>
+</section>
+<section id="install-locally-built-packages-on-the-target">
+<h3><a class="toc-backref" href="#id25" role="doc-backlink">Install locally built packages on the target</a><a class="headerlink" href="#install-locally-built-packages-on-the-target" title="Link to this heading"></a></h3>
+<p>Install the generated packages only when validating a local package change. Copy the packages to
+the target by SSH or by ADB:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Copy packages to the target by SSH</span>
+scp<span class="w"> </span>out/pkg-audioreach-pal/*.deb<span class="w"> </span>arduino@&lt;target-ip&gt;:/tmp/
+
+<span class="c1"># Or copy packages to the target by ADB</span>
+adb<span class="w"> </span>push<span class="w"> </span>out/pkg-audioreach-pal/*.deb<span class="w"> </span>/tmp
+</pre></div>
+</div>
+<p>Then install them on the target and restart PipeWire:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ssh<span class="w"> </span>arduino@&lt;target-ip&gt;
+sudo<span class="w"> </span>dpkg<span class="w"> </span>-i<span class="w"> </span>/tmp/*.deb
+sudo<span class="w"> </span>apt<span class="w"> </span>-f<span class="w"> </span>install
+systemctl<span class="w"> </span>--user<span class="w"> </span>restart<span class="w"> </span>pipewire
+</pre></div>
+</div>
+</section>
+</section>
+<section id="troubleshooting">
+<h2><a class="toc-backref" href="#id26" role="doc-backlink">Troubleshooting</a><a class="headerlink" href="#troubleshooting" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 30.0%" />
+<col style="width: 48.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Issue</p></th>
+<th class="head"><p>Check</p></th>
+<th class="head"><p>Action</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>APT package installation fails</p></td>
+<td><p>Network, DNS, repository availability, and system time</p></td>
+<td><p>Fix connectivity, run <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">apt</span> <span class="pre">update</span></code>, and retry the install.</p></td>
+</tr>
+<tr class="row-odd"><td><p>DKMS module does not build</p></td>
+<td><p>Kernel headers and kernel version</p></td>
+<td><p>Install <code class="docutils literal notranslate"><span class="pre">linux-headers-$(uname</span> <span class="pre">-r)</span></code> and rerun <code class="docutils literal notranslate"><span class="pre">sudo</span> <span class="pre">dkms</span> <span class="pre">autoinstall</span> <span class="pre">-k</span> <span class="pre">&quot;$(uname</span> <span class="pre">-r)&quot;</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p>No headset sink or source appears</p></td>
+<td><p>AudioReach package installation and PipeWire service status</p></td>
+<td><p>Check <code class="docutils literal notranslate"><span class="pre">wpctl</span> <span class="pre">status</span></code> and <code class="docutils literal notranslate"><span class="pre">systemctl</span> <span class="pre">--user</span> <span class="pre">status</span> <span class="pre">pipewire</span></code>, and reboot after setup.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Playback or recording fails</p></td>
+<td><p>Default sink and source selection</p></td>
+<td><p>Set the defaults again using the IDs shown by <code class="docutils literal notranslate"><span class="pre">wpctl</span> <span class="pre">status</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="references">
+<h2><a class="toc-backref" href="#id27" role="doc-backlink">References</a><a class="headerlink" href="#references" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference external" href="https://www.arduino.cc/en/software/linux-images/">Arduino Linux Images</a></p></li>
+<li><p><a class="reference external" href="https://store.arduino.cc/products/uno-media-carrier">Arduino UNO Media Carrier</a></p></li>
+<li><p><a class="reference external" href="https://softwarecenter.qualcomm.com/catalog/item/Qualcomm_Device_Loader">Qualcomm Device Loader</a></p></li>
+<li><p><a class="reference external" href="https://deepwiki.com/vicharak-in/qcom-deb-images/2.3-flashing-images-to-hardware">DeepWiki: flashing images to hardware</a></p></li>
+<li><p><a class="reference external" href="https://developer.android.com/tools/releases/platform-tools">Android SDK Platform Tools</a></p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="rb3_gen2.html" class="btn btn-neutral float-left" title="RB3 Gen2" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="imx8m_plus.html" class="btn btn-neutral float-right" title="NXP IMX8M Plus" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, AudioReach.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

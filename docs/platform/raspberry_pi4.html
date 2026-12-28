@@ -68,6 +68,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#running-an-audioreach-usecase">Running an AudioReach Usecase</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#using-alsa-lib-with-audioreach">Using ALSA lib with AudioReach</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#using-aplay-for-audio-playback">Using aplay for Audio Playback</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#audio-capture-use-case">Audio Capture Use Case</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="#troubleshooting">Troubleshooting</a><ul>
@@ -78,7 +79,8 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="rb3_gen2.html">RB3 Gen2</a></li>
-<li class="toctree-l2"><a class="reference internal" href="nxp.html">NXP IMX8M Plus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="ventuno_q.html">Ventuno Q</a></li>
+<li class="toctree-l2"><a class="reference internal" href="imx8m_plus.html">NXP IMX8M Plus</a></li>
 </ul>
 </li>
 </ul>
@@ -464,6 +466,102 @@ to <strong>agmplay</strong> for audio playback. To use aplay with AudioReach:</p
 <p>The arguments <code class="docutils literal notranslate"><span class="pre">agm:100,100</span></code> correspond to <code class="docutils literal notranslate"><span class="pre">CARD=100</span></code> and <code class="docutils literal notranslate"><span class="pre">DEV=100</span></code> as defined in the AGM virtual sound card configuration. Card ID <code class="docutils literal notranslate"><span class="pre">100</span></code> identifies the AGM virtual sound card (<code class="docutils literal notranslate"><span class="pre">virtualsndcard</span></code>), and device ID <code class="docutils literal notranslate"><span class="pre">100</span></code> refers to <code class="docutils literal notranslate"><span class="pre">PCM100</span></code>, the playback PCM device defined under that card. For capture, device ID <code class="docutils literal notranslate"><span class="pre">101</span></code> (<code class="docutils literal notranslate"><span class="pre">PCM101</span></code>) would be used instead. These IDs are not fixed by the plugin itself — they are defined in the virtual sound card definition file and must match accordingly.</p>
 </div>
 </section>
+<section id="audio-capture-use-case">
+<h3>Audio Capture Use Case<a class="headerlink" href="#audio-capture-use-case" title="Link to this heading"></a></h3>
+<p>Capturing audio on the Raspberry Pi requires adding a HAT audio board that supports mic input. Codec Zero is one such board and is chosen for this guide. Follow the instructions to install and configure the Codec Zero audio board at: <a class="reference external" href="https://www.raspberrypi.com/documentation/accessories/audio.html">Raspberry Pi Audio Docs</a></p>
+<p>Additionally update /boot/config.txt with the following changes:</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>Navigate to the file “/boot/config.txt”</p></li>
+<li><p>Locate the line <strong>dtoverlay=vc4-kms-v3d</strong></p></li>
+<li><p>Change this line to <strong>dtoverlay=vc4-kms-v3d,noaudio</strong></p></li>
+<li><p>Locate the commented out line <strong>#dtparam=i2s=on</strong></p></li>
+<li><p>Uncomment it to become: <strong>dtparam=i2s=on</strong></p></li>
+</ul>
+</div></blockquote>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><strong>The Codec Zero device will need to be added manually to the Linux device tree to be enumerated by default.</strong>
+To have the Codec Zero board enumerated by default apply the patch file with the required device tree changes here: <a class="reference download internal" download="" href="../_downloads/a5d58a09c62dc2e39f2c1bd45a27e055/codecZeroDTChanges.patch"><code class="xref download docutils literal notranslate"><span class="pre">codecZeroDTChanges.patch</span></code></a></p>
+</div>
+<p><strong>Applying the Device Tree Patch</strong></p>
+<p>Before building the Yocto image, apply the provided patch to your Linux kernel source tree to add Codec Zero device tree support.</p>
+<blockquote>
+<div><ul>
+<li><p>Navigate to the root of your Linux kernel source directory:</p>
+<blockquote>
+<div><div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>&lt;path_to_linux_kernel_source&gt;
+</pre></div>
+</div>
+</div></blockquote>
+</li>
+<li><p>Apply the patch using <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">apply</span></code>:</p>
+<blockquote>
+<div><div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>apply<span class="w"> </span>codecZeroDTChanges.patch
+</pre></div>
+</div>
+</div></blockquote>
+</li>
+<li><p>Alternatively, apply using the <code class="docutils literal notranslate"><span class="pre">patch</span></code> command:</p>
+<blockquote>
+<div><div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>patch<span class="w"> </span>-p1<span class="w"> </span>&lt;<span class="w"> </span>codecZeroDTChanges.patch
+</pre></div>
+</div>
+</div></blockquote>
+</li>
+<li><p>Verify the patch was applied successfully:</p>
+<blockquote>
+<div><div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>diff<span class="w"> </span>--stat
+</pre></div>
+</div>
+</div></blockquote>
+</li>
+<li><p>Rebuild the kernel and device tree blobs, then reflash the image onto the Raspberry Pi.</p></li>
+</ul>
+</div></blockquote>
+<p><strong>Running the Capture Use Case</strong></p>
+<p>To run the audio capture use case:</p>
+<blockquote>
+<div><ul>
+<li><p>Turn on microphones and configure controls for Codec Zero card:</p>
+<blockquote>
+<div><div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>amixer<span class="w"> </span>-c<span class="w"> </span><span class="m">0</span><span class="w"> </span>cset<span class="w"> </span><span class="nv">numid</span><span class="o">=</span><span class="m">23</span><span class="w"> </span>on<span class="w">      </span><span class="c1"># Mic 1 Switch ON</span>
+amixer<span class="w"> </span>-c<span class="w"> </span><span class="m">0</span><span class="w"> </span>cset<span class="w"> </span><span class="nv">numid</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="m">5</span><span class="w">        </span><span class="c1"># Mic 1 Volume</span>
+amixer<span class="w"> </span>-c<span class="w"> </span><span class="m">0</span><span class="w"> </span>cset<span class="w"> </span><span class="nv">numid</span><span class="o">=</span><span class="m">24</span><span class="w"> </span>on<span class="w">      </span><span class="c1"># Mic 2 Switch ON</span>
+amixer<span class="w"> </span>-c<span class="w"> </span><span class="m">0</span><span class="w"> </span>cset<span class="w"> </span><span class="nv">numid</span><span class="o">=</span><span class="m">2</span><span class="w"> </span><span class="m">5</span><span class="w">        </span><span class="c1"># Mic 2 Volume</span>
+amixer<span class="w"> </span>-c<span class="w"> </span><span class="m">0</span><span class="w"> </span>cset<span class="w"> </span><span class="nv">numid</span><span class="o">=</span><span class="m">27</span><span class="w"> </span>on<span class="w">      </span><span class="c1"># ADC Switch</span>
+amixer<span class="w"> </span>-c<span class="w"> </span><span class="m">0</span><span class="w"> </span>cset<span class="w"> </span><span class="nv">numid</span><span class="o">=</span><span class="m">5</span><span class="w"> </span><span class="m">114</span>,114<span class="w">  </span><span class="c1"># ADC Volume</span>
+amixer<span class="w"> </span>-c<span class="w"> </span><span class="m">0</span><span class="w"> </span>cset<span class="w"> </span><span class="nv">numid</span><span class="o">=</span><span class="m">26</span><span class="w"> </span>on<span class="w">      </span><span class="c1"># Mixin PGA Switch</span>
+amixer<span class="w"> </span>-c<span class="w"> </span><span class="m">0</span><span class="w"> </span>cset<span class="w"> </span><span class="nv">numid</span><span class="o">=</span><span class="m">4</span><span class="w"> </span><span class="m">7</span>,7<span class="w">      </span><span class="c1"># Mixin PGA Volume</span>
+amixer<span class="w"> </span>-c<span class="w"> </span><span class="m">0</span><span class="w"> </span>cset<span class="w"> </span><span class="nv">numid</span><span class="o">=</span><span class="m">73</span><span class="w"> </span>on<span class="w">      </span><span class="c1"># Mixin Left Mic 1 ON</span>
+amixer<span class="w"> </span>-c<span class="w"> </span><span class="m">0</span><span class="w"> </span>cset<span class="w"> </span><span class="nv">numid</span><span class="o">=</span><span class="m">74</span><span class="w"> </span>off<span class="w">     </span><span class="c1"># Mixin Left Mic 2 OFF</span>
+amixer<span class="w"> </span>-c<span class="w"> </span><span class="m">0</span><span class="w"> </span>cset<span class="w"> </span><span class="nv">numid</span><span class="o">=</span><span class="m">77</span><span class="w"> </span>on<span class="w">      </span><span class="c1"># Mixin Right Mic 2 ON</span>
+amixer<span class="w"> </span>-c<span class="w"> </span><span class="m">0</span><span class="w"> </span>cset<span class="w"> </span><span class="nv">numid</span><span class="o">=</span><span class="m">78</span><span class="w"> </span>off<span class="w">     </span><span class="c1"># Mixin Right Mic 1 OFF</span>
+amixer<span class="w"> </span>-c<span class="w"> </span><span class="m">0</span><span class="w"> </span>cset<span class="w"> </span><span class="nv">name</span><span class="o">=</span><span class="s1">&#39;DAI Left Source MUX&#39;</span><span class="w"> </span><span class="s1">&#39;ADC Left&#39;</span>
+amixer<span class="w"> </span>-c<span class="w"> </span><span class="m">0</span><span class="w"> </span>cset<span class="w"> </span><span class="nv">name</span><span class="o">=</span><span class="s1">&#39;DAI Right Source MUX&#39;</span><span class="w"> </span><span class="s1">&#39;ADC Right&#39;</span>
+</pre></div>
+</div>
+</div></blockquote>
+</li>
+<li><p>Ensure the <strong>agm_server</strong> is running in a terminal:</p>
+<blockquote>
+<div><div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>agm_server
+</pre></div>
+</div>
+</div></blockquote>
+</li>
+<li><p>Run the AGM capture use case:</p>
+<blockquote>
+<div><div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>agmcap<span class="w"> </span>/data/rec.wav<span class="w"> </span>-D<span class="w"> </span><span class="m">100</span><span class="w"> </span>-d<span class="w"> </span><span class="m">101</span><span class="w"> </span>-i<span class="w"> </span>PCM_RT_PROXY-TX-2
+</pre></div>
+</div>
+</div></blockquote>
+</li>
+</ul>
+</div></blockquote>
+<p>The file /data/rec.wav should contain stereo audio data captured from the MEMS microphones on the Codec Zero card.
+Use SCP to copy the recorded wav files to your host machine to play/edit in your favorite audio editor.</p>
+</section>
 </section>
 <section id="troubleshooting">
 <h2>Troubleshooting<a class="headerlink" href="#troubleshooting" title="Link to this heading"></a></h2>
@@ -482,6 +580,10 @@ forgot to enable the sound cards (see section <a class="reference external" href
 </a>
 </figure>
 </div></blockquote>
+<p>When connected to the Codec Zero device the sound card list should read:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>0 [IQaudIOCODEC    ]: IQaudIOCODEC - IQaudIOCODEC
+</pre></div>
+</div>
 </section>
 <section id="check-the-sound-card-id">
 <h3>Check the sound card ID<a class="headerlink" href="#check-the-sound-card-id" title="Link to this heading"></a></h3>
